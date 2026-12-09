@@ -13,11 +13,13 @@ const EMPTY: Letter = { ...DEFAULT_STYLE, text: "", sig: "" };
 type Tab = "bg" | "theme" | "font";
 type Made = { url: string; fit: Fit; locked: boolean };
 
-// 12 chars from a 32-symbol alphabet without look-alikes (0/O, 1/l/I) ≈ 60 bits.
+const MIN_PASSPHRASE = 12;
+
+// 12 chars from exactly 32 symbols (no 0/o/1/l), so `& 31` is unbiased: 60 bits.
 function generatePassphrase(): string {
-  const abc = "23456789abcdefghjkmnpqrstuvwxyz";
+  const abc = "23456789abcdefghijkmnpqrstuvwxyz";
   const bytes = crypto.getRandomValues(new Uint8Array(12));
-  const chars = Array.from(bytes, (b) => abc[b % abc.length]).join("");
+  const chars = Array.from(bytes, (b) => abc[b & 31]).join("");
   return chars.match(/.{4}/g)!.join("-");
 }
 
@@ -38,9 +40,10 @@ export function Composer() {
   const [made, setMade] = useState<Made | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // A locked letter's words are not kept in plain text on the device; only its style is saved.
   useEffect(() => {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(letter));
-  }, [letter]);
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(lock ? { ...letter, text: "", sig: "" } : letter));
+  }, [letter, lock]);
 
   // Size meter: measure the real encoded URL. Encryption adds a fixed overhead, so estimate it instead of running PBKDF2 on every keystroke.
   useEffect(() => {
@@ -59,7 +62,7 @@ export function Composer() {
 
   const set = (patch: Partial<Letter>) => setLetter((l) => ({ ...l, ...patch }));
   const pass = passphrase.trim();
-  const canMake = letter.text.trim() !== "" && fit != null && (!lock || pass.length >= 8) && !busy;
+  const canMake = letter.text.trim() !== "" && fit != null && (!lock || pass.length >= MIN_PASSPHRASE) && !busy;
 
   async function make() {
     setBusy(true);
@@ -209,7 +212,7 @@ export function Composer() {
         {lock && (
           <>
             <p className="m-0 text-[13px] text-muted">
-              Only people with the passphrase can read it. Send the passphrase separately, not with the code. Short or common passphrases can be guessed.
+              Only people with the passphrase can read it. Send the passphrase separately, not with the code. Short or common passphrases can be guessed, so use Generate if you can. While locked, the words aren&apos;t saved on this device.
             </p>
             <div className="flex gap-2">
               <label htmlFor="pass" className="sr-only">Passphrase</label>
@@ -221,7 +224,7 @@ export function Composer() {
                 spellCheck={false}
                 value={passphrase}
                 onChange={(e) => setPassphrase(e.target.value)}
-                placeholder="at least 8 characters"
+                placeholder={`at least ${MIN_PASSPHRASE} characters`}
                 className="min-h-12 min-w-0 flex-1 rounded-lg border border-line bg-white px-3 font-mono text-base"
               />
               <button onClick={() => setPassphrase(generatePassphrase())} className="min-h-12 rounded-lg px-4 font-semibold ring-1 ring-line bg-white">

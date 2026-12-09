@@ -10,6 +10,7 @@ import {
   Special_Elite,
 } from "next/font/google";
 import "./globals.css";
+import { SwRegister } from "./SwRegister";
 
 // Fonts are downloaded at build time and served from our own origin: no runtime requests to Google.
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
   title: "QR Letter",
   description: "Write a letter that lives inside a QR code. Nothing is uploaded.",
   // Stop phones from turning numbers, emails and addresses in a letter into tappable links.
+  icons: { icon: "/icon.svg" },
   formatDetection: { telephone: false, email: false, address: false, date: false, url: false },
 };
 
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <SwRegister />
         <div className="flex-1 flex flex-col">{children}</div>
         <footer className="no-print flex justify-center gap-4 py-4 text-xs text-muted">
           <Link href="/privacy" className="underline">Privacy</Link>
