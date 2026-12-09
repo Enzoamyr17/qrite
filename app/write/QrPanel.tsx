@@ -9,24 +9,41 @@ const PNG_SIZE = 1200; // px: crisp at 6 cm and larger prints
 export function QrPanel({ url, fit, locked, onBack }: { url: string; fit: Fit; locked: boolean; onBack: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState("");
+  const png = useRef<File | null>(null);
 
   useEffect(() => {
     const c = canvas.current!;
+    png.current = null;
     QRCode.toCanvas(c, url, { errorCorrectionLevel: fit.level, margin: 4, width: PNG_SIZE }, () => {
       c.style.removeProperty("width"); // the library sets inline px sizes; CSS controls display size
       c.style.removeProperty("height");
+      // Prepared ahead of the tap: Safari only allows the share sheet right after a user gesture.
+      c.toBlob((blob) => {
+        if (blob) png.current = new File([blob], "qr-letter.png", { type: "image/png" }); // name never derived from the letter
+      }, "image/png");
     });
   }, [url, fit]);
 
-  function download() {
-    canvas.current!.toBlob((blob) => {
-      if (!blob) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "qr-letter.png"; // never derived from the letter text
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }, "image/png");
+  async function download() {
+    const file = png.current;
+    if (!file) return;
+    // Phones/tablets: the share sheet's "Save Image" puts it in Photos (iOS) / the gallery,
+    // which a plain download can't do (iOS saves downloads to Files).
+    const touch = matchMedia("(pointer: coarse)").matches;
+    if (touch && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return; // user closed the sheet
+        // any other failure: fall through to a normal download
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   async function share() {
@@ -55,7 +72,7 @@ export function QrPanel({ url, fit, locked, onBack }: { url: string; fit: Fit; l
       </div>
 
       <div className="no-print flex flex-col gap-2.5">
-        <button onClick={download} className="min-h-12 rounded-xl bg-accent text-white font-semibold">Download image</button>
+        <button onClick={download} className="min-h-12 rounded-xl bg-accent text-white font-semibold">Save image</button>
         <div className="grid grid-cols-2 gap-2.5">
           <button onClick={share} className="min-h-12 rounded-xl bg-card font-semibold ring-1 ring-line">Share link</button>
           <button onClick={() => window.print()} className="min-h-12 rounded-xl bg-card font-semibold ring-1 ring-line">Print</button>
