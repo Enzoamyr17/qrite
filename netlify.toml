@@ -1,0 +1,6 @@
+[build]
+  command = "npm run build"   # postbuild writes out/_headers with the per-page CSP
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
