@@ -28,6 +28,7 @@ export function Viewer() {
 
   useEffect(() => {
     const open = async () => {
+      setPassphrase(""); // a new letter never inherits the previous one's passphrase
       const p = payload();
       if (!p) return setState({ kind: "error", error: "empty" });
       if (isEncrypted(p)) return setState({ kind: "locked", wrong: false });
@@ -43,6 +44,7 @@ export function Viewer() {
     e.preventDefault();
     setState({ kind: "loading" });
     const r = await decodeLetter(payload(), passphrase.trim());
+    if (r.ok) setPassphrase("");
     if (r.ok) setState({ kind: "letter", letter: r.letter });
     else if (r.error === "wrong-passphrase") setState({ kind: "locked", wrong: true });
     else setState({ kind: "error", error: r.error === "too-new" ? "too-new" : "damaged" });

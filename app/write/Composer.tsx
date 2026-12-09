@@ -30,8 +30,7 @@ function loadDraft(): Letter {
 }
 
 export function Composer() {
-  const [letter, setLetter] = useState<Letter>(EMPTY);
-  const [loaded, setLoaded] = useState(false);
+  const [letter, setLetter] = useState<Letter>(loadDraft); // client-only component (see page.tsx), so localStorage is available
   const [tab, setTab] = useState<Tab>("bg");
   const [lock, setLock] = useState(false);
   const [passphrase, setPassphrase] = useState("");
@@ -40,13 +39,8 @@ export function Composer() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setLetter(loadDraft());
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (loaded) localStorage.setItem(DRAFT_KEY, JSON.stringify(letter));
-  }, [letter, loaded]);
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(letter));
+  }, [letter]);
 
   // Size meter: measure the real encoded URL. Encryption adds a fixed overhead, so estimate it instead of running PBKDF2 on every keystroke.
   useEffect(() => {

@@ -16,7 +16,7 @@ const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"], weight: ["400", "600"], preload: false });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"], weight: ["400", "600"], preload: false });
 const dancing = Dancing_Script({ variable: "--font-dancing", subsets: ["latin"], weight: "600", preload: false });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], weight: "400", style: ["normal", "italic"], preload: false });
+const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], weight: ["400", "600"], style: ["normal", "italic"], preload: false });
 const elite = Special_Elite({ variable: "--font-elite", subsets: ["latin"], weight: "400", preload: false });
 const patrick = Patrick_Hand({ variable: "--font-patrick", subsets: ["latin"], weight: "400", preload: false });
 
