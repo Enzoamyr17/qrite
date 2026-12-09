@@ -19,4 +19,6 @@ body {
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; }
+  .print-qr { box-shadow: none !important; padding: 0 !important; margin: 2cm auto 0 !important; }
+  .print-qr canvas { width: 6cm !important; height: 6cm !important; }
 }

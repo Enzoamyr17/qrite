@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeLetter, encodeLetter, isEncrypted, sanitize, type Letter } from "./letter.ts";
+import { decodeLetter, encodeLetter, ENCRYPTION_OVERHEAD, isEncrypted, sanitize, type Letter } from "./letter.ts";
 
 const letter: Letter = { bg: 10, theme: 4, font: 1, text: "Dear Maya,\nthank you 💛 für alles", sig: "your friend" };
 
@@ -65,13 +65,18 @@ test("validation", async () => {
 });
 
 test("sanitize", () => {
-  assert.equal(sanitize("a‮b⁦c"), "abc");
+  assert.equal(sanitize("a\u202Eb\u2066c"), "abc");
   assert.equal(sanitize("line1\nline2"), "line1\nline2");
   assert.equal(sanitize("a\u0007b\r\nc"), "ab\nc");
-  assert.equal(sanitize("e" + "́".repeat(30)), "e" + "́".repeat(4));
+  assert.equal(sanitize("e" + "\u0301".repeat(30)), "e" + "\u0301".repeat(4));
 });
 
 test("decoded text is sanitized", async () => {
-  const p = await envelope(1, [1, 1, 1, 1, "evil‮txt", "sig⁦"]);
+  const p = await envelope(1, [1, 1, 1, 1, "evil\u202Etxt", "sig\u2066"]);
   assert.deepEqual(await decodeLetter(p), { ok: true, letter: { bg: 1, theme: 1, font: 1, text: "eviltxt", sig: "sig" } });
+});
+
+test("ENCRYPTION_OVERHEAD matches the real encoder", async () => {
+  const bytes = (p: string) => Buffer.from(p, "base64url").length;
+  assert.equal(bytes(await encodeLetter(letter, "x")) - bytes(await encodeLetter(letter)), ENCRYPTION_OVERHEAD);
 });

@@ -15,6 +15,8 @@ const KIND_PLAIN = 1;
 const KIND_ENCRYPTED = 2;
 const JSON_VERSION = 1;
 const PBKDF2_ITERATIONS = 600_000;
+/** Bytes an encrypted payload adds over the plain one (salt + iv + GCM tag), for size estimates without running PBKDF2. */
+export const ENCRYPTION_OVERHEAD = 16 + 12 + 16;
 
 export const MAX_PAYLOAD_CHARS = 4000; // a QR code tops out at 2953 bytes, so anything longer is not ours
 export const MAX_INFLATED_BYTES = 16384;
@@ -27,7 +29,7 @@ class TooNew extends Error {}
 export function sanitize(s: string): string {
   return s
     .replace(/\r\n?/g, "\n")
-    .replace(/[‪-‮⁦-⁩]/g, "") // bidi overrides/isolates can disguise text
+    .replace(/[\u202A-\u202E\u2066-\u2069]/g, "") // bidi overrides/isolates can disguise text
     .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, "") // control chars except \n
     .replace(/(\p{M}{4})\p{M}+/gu, "$1"); // "zalgo": cap stacked combining marks
 }
