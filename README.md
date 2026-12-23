@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QR Letter
 
-## Getting Started
+Write a short letter, choose how it looks, and get a QR code that holds the whole letter. Whoever scans it can read it. There is no account, and the letter is never stored on a server.
 
-First, run the development server:
+**[Try it at qr-letter.netlify.app](https://qr-letter.netlify.app/)**
+
+## How it works
+
+1. The letter and its style are compressed and placed in the part of the link after `#`. Browsers don't send that part to the server.
+2. The link becomes a QR code, using the strongest error correction that still fits a size meant for a 6 cm print.
+3. Scanning opens the viewer, which reads the letter in the browser.
+
+Letters can be locked with a passphrase. Locked letters are encrypted in the browser with AES-GCM, using a key derived from the passphrase (PBKDF2, 600,000 iterations).
+
+## Design decisions
+
+- **The format is permanent.** A printed code can't be updated, so the payload carries a version number, and existing style numbers must never change.
+- **Scanned data is untrusted.** The decoder limits payload and decompressed sizes, and removes hidden characters that can disguise text.
+- **Errors are specific.** A damaged code, a newer format and a wrong passphrase each have their own result.
+
+## Limits
+
+- An unlocked letter can be read by anyone who has the code or link.
+- A letter can't be edited or deleted once shared.
+- A weak passphrase can be guessed.
+
+## Built with
+
+Next.js (static export), React, TypeScript, Tailwind CSS and the browser's own compression and encryption features. Built using AI coding tools.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The tests cover the letter format, the style presets and the QR sizing.
